@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ project[2] }} | CollabSpace</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto:wght@400;500;700&family=Open+Sans:wght@400;500;600&display=swap" rel="stylesheet">    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .project-page {
+            min-height: 100vh;
+            background: var(--bg-900);
+            padding-bottom: 60px;
+        }
+
+        /* HERO */
+        .project-hero {
+            position: relative;
+            height: 420px;
+            overflow: hidden;
+        }
+
+        .project-hero img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .project-hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom,
+                rgba(6,6,9,0.2) 0%,
+                rgba(6,6,9,0.95) 100%);
+            display: flex;
+            align-items: flex-end;
+            padding: 40px;
+        }
+
+        .project-hero-content { max-width: 900px; }
+
+        .project-category-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 14px;
+            background: var(--grad);
+            border-radius: var(--radius-full);
+            font-size: 12px;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 14px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .project-collab-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border-radius: 999px;
+            background: rgba(56, 189, 248, 0.12);
+            color: #7dd3fc;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+        }
+
+        .project-hero-title {
+            font-size: clamp(28px, 4vw, 46px);
+            font-weight: 800;
+            color: white;
+            margin-bottom: 12px;
+        }
+
+        .project-hero-meta {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .project-hero-author {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .hero-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--grad);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: white;
+            font-size: 14px;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+
+        .hero-author-name {
+            color: rgba(255,255,255,0.85);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .hero-like-count {
+            color: rgba(255,255,255,0.7);
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* MAIN CONTENT */
+        .project-main {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 40px 2rem 0;
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        .project-section-card {
+            background: var(--bg-700);
+            border-radius: var(--radius-lg);
+            padding: 28px;
+            border: 1px solid var(--border);
+            margin-bottom: 1.5rem;
+        }
+
+        .project-section-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-1);
+            margin-bottom: 16px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .project-section-title i { color: var(--accent); font-size: 16px; }
+
+        .project-description-text {
+            color: var(--text-2);
+            font-size: 15px;
+            line-height: 1.8;
+        }
+
+        .project-info-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .project-info-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: var(--bg-600);
+            border: 1px solid var(--border);
+        }
+
+        .project-info-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-2);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .project-info-value {
+            color: var(--text-1);
+            font-size: 14px;
+            font-weight: 700;
+            text-align: right;
+            word-break: break-word;
+        }
+
+        .project-info-link {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .project-info-link:hover {
+            text-decoration: underline;
+        }
+
+        .tech-stack-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .tech-badge {
+            padding: 7px 16px;
+            background: var(--grad-subtle);
+            color: var(--accent);
+            border-radius: var(--radius-full);
+            font-size: 13px;
+            font-weight: 600;
+            border: 1px solid var(--border-accent);
+        }
+
+        /* COMMENTS */
+        .comment-form {
+            margin-bottom: 24px;
+        }
+
+        .comment-textarea {
+            width: 100%;
+            padding: 14px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            background: var(--bg-600);
+            color: var(--text-1);
+            font-family: 'Outfit', sans-serif;
+            font-size: 14px;
+            resize: none;
+            height: 100px;
+            outline: none;
+            transition: 0.3s;
+            line-height: 1.6;
+        }
+
+        .comment-textarea::placeholder { color: var(--text-3); }
+
+        .comment-textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .comment-submit {
+            margin-top: 10px;
+            padding: 10px 24px;
+            background: var(--grad);
+            color: white;
+            border: none;
+            border-radius: var(--radius-full);
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Outfit', sans-serif;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .comment-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px var(--accent-glow);
+        }
+
+        .login-to-comment {
+            padding: 20px;
+            background: var(--grad-subtle);
+            border-radius: var(--radius-md);
+            border: 1px dashed var(--border-accent);
+            text-align: center;
+            color: var(--text-2);
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        .login-to-comment a {
+            color: var(--accent);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .comments-list { display: flex; flex-direction: column; gap: 14px; }
+
+        .comment-item {
+            padding: 16px;
+            background: var(--bg-600);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            transition: border-color 0.2s;
+        }
+
+        .comment-item:hover { border-color: var(--border-accent); }
+
+        .comment-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .comment-author {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .comment-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--grad);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: white;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+
+        .comment-name {
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text-1);
+        }
+
+        .comment-time {
+            font-size: 12px;
+            color: var(--text-3);
+            margin-top: 2px;
+        }
+
+        .comment-delete {
+            color: var(--text-3);
+            text-decoration: none;
+            font-size: 13px;
+            padding: 4px 10px;
+            border-radius: var(--radius-full);
+            border: 1px solid var(--border);
+            transition: all 0.2s;
+            background: transparent;
+        }
+
+        .comment-delete:hover {
+            color: var(--accent-2);
+            border-color: var(--accent-2);
+        }
+
+        .comment-text {
+            color: var(--text-2);
+            font-size: 14px;
+            line-height: 1.65;
+        }
+
+        .no-comments {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-3);
+            font-size: 14px;
+        }
+
+        .sidebar-card {
+            background: var(--bg-700);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            border: 1px solid var(--border);
+            margin-bottom: 1.5rem;
+        }
+
+        .sidebar-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-1);
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .sidebar-action {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .sidebar-action .btn {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .sidebar-stat {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+
+        .sidebar-stat:last-child { border-bottom: none; }
+
+        .sidebar-stat-label {
+            color: var(--text-2);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sidebar-stat-label i { color: var(--accent); width: 16px; }
+
+        .sidebar-stat-value {
+            font-weight: 600;
+            color: var(--text-1);
+        }
+
+        .author-info {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+
+        .author-big-avatar {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: var(--grad);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            color: white;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .author-big-name {
+            font-weight: 700;
+            font-size: 16px;
+            color: var(--text-1);
+        }
+
+        .author-big-label {
+            font-size: 12px;
+            color: var(--text-3);
+            margin-top: 3px;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .project-main { grid-template-columns: 1fr; }
+            .project-hero { height: 280px; }
+            .project-hero-overlay { padding: 24px; }
+        }
+    </style>
+</head>
+<body class="project-page">
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="/" class="nav-logo">
+                <span class="logo-text">CollabSpace</span>
+            </a>
+            <div class="nav-actions">
+                <a href="/" class="btn btn-secondary">
+                    <i class="fa-solid fa-arrow-left"></i> Back
+                </a>
+                {% if username %}
+                    <a href="/profile" class="welcome-text" style="text-decoration:none;">{{ username }} 👋</a>
+                    <a href="/logout" class="btn btn-primary">Logout</a>
+                {% else %}
+                    <a href="#loginModal" class="nav-login">Login</a>
+                    <a href="#signupModal" class="btn btn-primary">Sign Up</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Project Hero -->
+    <div class="project-hero">
+        <img src="/static/img/uploads/{{ project[6] }}"
+             onerror="this.src='/static/img/project1.jpg'">
+        <div class="project-hero-overlay">
+            <div class="project-hero-content">
+                <div class="project-category-badge">
+                    {{ project[4] }}
+                </div>
+                {% if project[9] %}
+                <div class="project-collab-badge"><i class="fa-solid fa-handshake"></i> Looking for collaborators</div>
+                {% endif %}
+                <h1 class="project-hero-title">{{ project[2] }}</h1>
+                <div class="project-hero-meta">
+                    <div class="project-hero-author">
+                        <div class="hero-avatar">{{ project[11][0].upper() }}</div>
+                        <span class="hero-author-name">{{ project[11] }}</span>
+                    </div>
+                    <div class="hero-like-count">
+                        ❤️ {{ project[12] }} likes
+                    </div>
+                    <div class="hero-like-count">
+                        💬 {{ comments|length }} comments
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="project-main">
+
+        <!-- LEFT COLUMN -->
+        <div class="project-left">
+
+            <!-- Description -->
+            <div class="project-section-card">
+                <div class="project-section-title">
+                    <i class="fa-solid fa-file-lines"></i> About this Project
+                </div>
+                <p class="project-description-text">{{ project[3] }}</p>
+            </div>
+
+            <!-- Project Information -->
+            <div class="project-section-card">
+                <div class="project-section-title">
+                    <i class="fa-solid fa-circle-info"></i> Project Information
+                </div>
+                <div class="project-info-grid">
+                    <div class="project-info-row">
+                        <span class="project-info-label"><i class="fa-solid fa-tag"></i> Category</span>
+                        <span class="project-info-value">{{ project[4] }}</span>
+                    </div>
+                    <div class="project-info-row">
+                        <span class="project-info-label"><i class="fa-solid fa-code"></i> Tech Stack</span>
+                        <span class="project-info-value">{{ project[5] }}</span>
+                    </div>
+                    <div class="project-info-row">
+                        <span class="project-info-label"><i class="fa-brands fa-github"></i> GitHub Link</span>
+                        <span class="project-info-value">
+                            {% if project[7] %}
+                                <a href="{{ project[7] }}" target="_blank" class="project-info-link">Open Link</a>
+                            {% else %}
+                                Not provided
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="project-info-row">
+                        <span class="project-info-label"><i class="fa-solid fa-arrow-up-right-from-square"></i> Live Demo</span>
+                        <span class="project-info-value">
+                            {% if project[8] %}
+                                <a href="{{ project[8] }}" target="_blank" class="project-info-link">Open Demo</a>
+                            {% else %}
+                                Not provided
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="project-info-row">
+                        <span class="project-info-label"><i class="fa-solid fa-user"></i> Owner</span>
+                        <span class="project-info-value">{{ project[11] }}</span>
+                    </div>
+                    <div class="project-info-row">
+                        <span class="project-info-label"><i class="fa-solid fa-calendar-days"></i> Upload Date</span>
+                        <span class="project-info-value">{{ project[10] }}</span>
+                    </div>
+                    <div class="project-info-row">
+                        <span class="project-info-label"><i class="fa-solid fa-handshake"></i> Collaboration Status</span>
+                        <span class="project-info-value">{% if project[9] %}Open{% else %}Closed{% endif %}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tech Stack -->
+            <div class="project-section-card">
+                <div class="project-section-title">
+                    <i class="fa-solid fa-code"></i> Tech Stack
+                </div>
+                <div class="tech-stack-grid">
+                    {% for tech in project[5].split(',') %}
+                        <span class="tech-badge">{{ tech.strip() }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Comments -->
+            <div class="project-section-card">
+                <div class="project-section-title">
+                    <i class="fa-solid fa-comments"></i>
+                    Comments ({{ comments|length }})
+                </div>
+
+                <!-- Comment Form -->
+                {% if username %}
+                    <div class="comment-form">
+                        <form action="/add-comment/{{ project[0] }}" method="POST">
+                            <textarea class="comment-textarea"
+                                      name="comment"
+                                      placeholder="Share your thoughts on this project..."
+                                      required></textarea>
+                            <button type="submit" class="comment-submit">
+                                <i class="fa-solid fa-paper-plane"></i> Post Comment
+                            </button>
+                        </form>
+                    </div>
+                {% else %}
+                    <div class="login-to-comment">
+                        <a href="#loginModal">Login</a> or
+                        <a href="#signupModal">Sign up</a>
+                        to leave a comment 💬
+                    </div>
+                {% endif %}
+
+                <!-- Comments List -->
+                <div class="comments-list">
+                    {% if comments %}
+                        {% for comment in comments %}
+                        <div class="comment-item">
+                            <div class="comment-header">
+                                <div class="comment-author">
+                                    <div class="comment-avatar">
+                                        {{ comment[5][0].upper() }}
+                                    </div>
+                                    <div>
+                                        <div class="comment-name">{{ comment[5] }}</div>
+                                        <div class="comment-time">{{ comment[4] }}</div>
+                                    </div>
+                                </div>
+                                {% if user_id == comment[2] %}
+                                    <a href="/delete-comment/{{ comment[0] }}/{{ project[0] }}"
+                                       class="comment-delete"
+                                       onclick="return confirm('Delete this comment?')">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </a>
+                                {% endif %}
+                            </div>
+                            <p class="comment-text">{{ comment[3] }}</p>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="no-comments">
+                            <i class="fa-regular fa-comment" style="font-size:32px; margin-bottom:10px; display:block;"></i>
+                            No comments yet — be the first! 🚀
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN -->
+        <div class="project-right">
+
+            <!-- Actions -->
+            <div class="sidebar-card">
+                <div class="sidebar-title">Project Actions</div>
+                <div class="sidebar-action">
+                    <a href="/like-project/{{ project[0] }}"
+                       class="btn btn-primary {% if is_liked %}liked{% endif %}">
+                        {% if is_liked %}❤️ Liked{% else %}🤍 Like Project{% endif %}
+                    </a>
+                    {% if project[7] %}
+                        <a href="{{ project[7] }}" target="_blank" class="btn btn-secondary">
+                            <i class="fa-brands fa-github"></i> View on GitHub
+                        </a>
+                    {% endif %}
+                    {% if project[8] %}
+                        <a href="{{ project[8] }}" target="_blank" class="btn btn-outline">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i> Live Demo
+                        </a>
+                    {% endif %}
+                    {% if user_id and user_id != project[1] and project[9] %}
+                    <form action="/send-collab-request/{{ project[0] }}" method="POST" style="width:100%; display:flex; flex-direction:column; gap:10px; margin-top:8px;">
+                        <textarea name="message" rows="3" placeholder="Add a short message for the project owner" style="width:100%; padding:12px; border-radius:12px; border:1px solid var(--border); background:var(--bg-600); color:var(--text-1); resize:none;"></textarea>
+                        <button type="submit" class="btn btn-secondary">
+                            <i class="fa-solid fa-paper-plane"></i> Send Collaboration Request
+                        </button>
+                    </form>
+                    {% elif user_id == project[1] %}
+                        <div class="login-to-comment" style="margin-bottom:0;">
+                            You own this project.
+                        </div>
+                    {% else %}
+                        <div class="login-to-comment" style="margin-bottom:0;">
+                            <a href="#loginModal">Log in</a> to send a collaboration request.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Project Stats -->
+            <div class="sidebar-card">
+                <div class="sidebar-title">Project Stats</div>
+                <div class="sidebar-stat">
+                    <span class="sidebar-stat-label">
+                        <i class="fa-solid fa-heart"></i> Likes
+                    </span>
+                    <span class="sidebar-stat-value">{{ project[12] }}</span>
+                </div>
+                <div class="sidebar-stat">
+                    <span class="sidebar-stat-label">
+                        <i class="fa-solid fa-comments"></i> Comments
+                    </span>
+                    <span class="sidebar-stat-value">{{ comments|length }}</span>
+                </div>
+                <div class="sidebar-stat">
+                    <span class="sidebar-stat-label">
+                        <i class="fa-solid fa-tag"></i> Category
+                    </span>
+                    <span class="sidebar-stat-value">{{ project[4] }}</span>
+                </div>
+                <div class="sidebar-stat">
+                    <span class="sidebar-stat-label">
+                        <i class="fa-solid fa-handshake"></i> Collab
+                    </span>
+                    <span class="sidebar-stat-value">
+                        {% if project[9] %}✅ Open{% else %}❌ Closed{% endif %}
+                    </span>
+                </div>
+            </div>
+
+            <!-- Author -->
+            <div class="sidebar-card">
+                <div class="sidebar-title">About the Author</div>
+                <div class="author-info">
+                    <div class="author-big-avatar">{{ project[11][0].upper() }}</div>
+                    <div>
+                        <div class="author-big-name">{{ project[11] }}</div>
+                        <div class="author-big-label">CollabSpace Member</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</body>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-messages">
+            {% for category, message in messages %}
+            <div class="flash-message {{ category }}">
+                <i class="fa-solid fa-circle-check"></i>
+                <span>{{ message }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    {% endwith %}
+</html>

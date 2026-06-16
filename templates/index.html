@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CollabSpace - Project Gallery & Collaboration</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto:wght@400;500;700&family=Open+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        .collab-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(56, 189, 248, 0.12);
+            color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+    </style></head>
+<body>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-messages">
+            {% for category, message in messages %}
+            <div class="flash-message {{ category }}">
+                <i class="fa-solid fa-circle-check"></i>
+                <span>{{ message }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    {% endwith %}
+    <!-- Navbar -->
+    <nav class="navbar" id="navbar">
+        <div class="container nav-container">
+            <a href="#" class="nav-logo">
+                <img src="{{ url_for('static', filename='img/logo.png') }}" alt="CollabSpace Logo" class="logo-image">
+                <span class="logo-text">CollabSpace</span>
+            </a>
+            
+            <div class="nav-menu">
+                <a href="#projects" class="nav-link">Projects</a>
+                <a href="#collaborate" class="nav-link">Collaborate</a>
+                <a href="#community" class="nav-link">Community</a>
+            </div>
+            <div class="nav-actions">
+    {% if username %}
+        <a href="/profile" class="welcome-text" style="text-decoration:none; color:inherit;">
+    Welcome, {{ username }} 👋
+</a>
+<a href="/logout" class="btn btn-primary">Logout</a>
+    {% else %}
+    <a href="#loginModal" class="nav-login">Login</a>
+    <a href="#signupModal" class="btn btn-primary">Sign Up</a>
+    {% endif %}
+</div>
+            <div class="mobile-menu-toggle" id="mobileMenuToggle" tabindex="0">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-background">
+            <div class="gradient-orb orb-1"></div>
+            <div class="gradient-orb orb-2"></div>
+            <div class="gradient-orb orb-3"></div>
+        </div>
+        
+        <div class="container hero-container">
+            <div class="hero-content">
+                <div class="hero-badge">
+                    <span class="hero-badge-dot">✨ New</span>
+                    Your projects, your community
+                </div>
+                <h1 class="hero-title">
+                    Where Ideas Meet
+                    <span class="gradient-text">Innovation</span>
+                </h1>
+                <p class="hero-subtitle">
+                    Showcase your projects, discover amazing work, and collaborate with creators worldwide. 
+                    Build the future together.
+                </p>
+                
+                <form class="hero-search" method="GET" action="/">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" name="q" placeholder="Search projects by name or tech stack..." class="search-input" id="mainSearch" value="{{ search_query or '' }}">
+                    <button class="search-btn" type="submit">Search</button>
+                </form>
+                
+                <div class="hero-cta">
+                    <a href="#uploadModal" class="btn btn-large btn-primary">
+                     Upload Project
+                    </a>
+                    <button class="btn btn-large btn-secondary">Explore Gallery</button>
+                </div>
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <div class="stat-number">12.5K+</div>
+                        <div class="stat-label">Projects</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">8.2K+</div>
+                        <div class="stat-label">Creators</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">3.1K+</div>
+                        <div class="stat-label">Collaborations</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trending Projects -->
+    <section class="projects-section" id="trending">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">🏆 Trending Projects</h2>
+                <p class="section-description">The most loved projects from the community right now.</p>
+            </div>
+            <div class="projects-grid">
+                {% if top_projects %}
+                    {% for project in top_projects %}
+                    <div class="project-card" data-category="{{ project[4] }}">
+                        <div class="project-image">
+                            <img src="/static/img/uploads/{{ project[6] }}"
+                                 onerror="this.src='/static/img/project1.jpg'"
+                                 style="width:100%; height:100%; object-fit:cover;">
+                        </div>
+                        <div class="project-content">
+                            {% if project[9] %}
+                            <div class="collab-badge"><i class="fa-solid fa-handshake"></i> Looking for collaborators</div>
+                            {% endif %}
+                            <h3 class="project-title">{{ project[2] }}</h3>
+                            <p class="project-description">{{ project[3] }}</p>
+                            <div class="project-tags">
+                                {% for tech in project[5].split(',') %}
+                                    <span class="tag">{{ tech.strip() }}</span>
+                                {% endfor %}
+                            </div>
+                            <div class="project-footer">
+                                <div class="project-author">
+                                    <div class="author-avatar" style="background: var(--primary-gradient);">
+                                        {{ project[11][0].upper() }}
+                                    </div>
+                                    <span class="author-name">{{ project[11] }}</span>
+                                </div>
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <span class="like-btn">❤️ {{ project[12] }}</span>
+                                    <a href="/project/{{ project[0] }}" class="btn btn-sm btn-outline">
+                                        <i class="fa-solid fa-eye"></i> View
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <!-- Project Gallery Section -->
+    <section class="projects-section" id="projects">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Featured Projects</h2>
+                <div class="filter-tabs">
+                    <button class="filter-tab active" data-filter="all">All</button>
+                    <button class="filter-tab" data-filter="web">Web Dev</button>
+                    <button class="filter-tab" data-filter="mobile">Mobile</button>
+                    <button class="filter-tab" data-filter="ai">AI/ML</button>
+                    <button class="filter-tab" data-filter="design">Design</button>
+                </div>
+            </div>
+            <div class="projects-grid" id="projectsGrid">
+    {% if projects %}
+        {% for project in projects %}
+        <div class="project-card" data-category="{{ project[4] }}">
+            <div class="project-image">
+                <img src="/static/img/uploads/{{ project[6] }}"
+                     onerror="this.src='/static/img/project1.jpg'"
+                     style="width:100%; height:100%; object-fit:cover;">
+            </div>
+            <div class="project-content">
+                {% if project[9] %}
+                <div class="collab-badge"><i class="fa-solid fa-handshake"></i> Looking for collaborators</div>
+                {% endif %}
+                <h3 class="project-title">{{ project[2] }}</h3>
+                <p class="project-description">{{ project[3] }}</p>
+                <div class="project-tags">
+                    {% for tech in project[5].split(',') %}
+                        <span class="tag">{{ tech.strip() }}</span>
+                    {% endfor %}
+                </div>
+<div class="project-footer">
+    <div class="project-author">
+        <div class="author-avatar" style="background: var(--primary-gradient);">
+            {{ project[11][0].upper() }}
+        </div>
+        <span class="author-name">{{ project[11] }}</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px;">
+    <a href="/like-project/{{ project[0] }}"
+       class="like-btn {% if project[0] in liked_projects %}liked{% endif %}">
+        {% if project[0] in liked_projects %}❤️{% else %}🤍{% endif %}
+        {{ project[12] }}
+    </a>
+    <a href="/project/{{ project[0] }}#comments" class="btn btn-sm btn-outline">
+        <i class="fa-solid fa-comment"></i> Comment
+    </a>
+    <a href="/project/{{ project[0] }}" class="btn btn-sm btn-outline">
+        <i class="fa-solid fa-eye"></i> View
+    </a>
+</div>
+</div>
+</div>
+</div>
+        {% endfor %}
+        {% else %}{% endif %}
+    </div>
+    {% if search_query and not projects and not demo_projects %}
+        <div id="noSearchResult" style="text-align:center; padding:40px; color:#64748b; grid-column:1/-1;">
+            <h3>No projects found for "{{ search_query }}" 😕</h3>
+            <p>Try a different project name or tech stack</p>
+        </div>
+    {% endif %}
+<!-- Sample Demo Projects -->
+<div id="demoProjectsGrid" class="projects-grid">
+    {% for project in demo_projects %}
+    <div class="project-card" data-category="{{ project.category }}">
+        <div class="project-image">
+            <img src="{{ url_for('static', filename='img/' + project.image) }}"
+                 onerror="this.src='/static/img/project1.jpg'"
+                 style="width:100%; height:100%; object-fit:cover;">
+        </div>
+        <div class="project-content">
+            {% if project.looking_for_collab %}
+            <div class="collab-badge"><i class="fa-solid fa-handshake"></i> Looking for collaborators</div>
+            {% endif %}
+            <h3 class="project-title">{{ project.title }}</h3>
+            <p class="project-description">{{ project.description }}</p>
+            <div class="project-tags">
+                {% for tech in project.tech_stack %}
+                    <span class="tag">{{ tech }}</span>
+                {% endfor %}
+            </div>
+            <div class="project-footer">
+                <div class="project-author">
+                    <div class="author-avatar">{{ project.author[0] }}</div>
+                    <span class="author-name">{{ project.author }}</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:6px;">
+                    <span class="like-btn">🤍 {{ project.likes }}</span>
+                    <a href="#loginModal" class="btn btn-sm btn-outline">
+                        <i class="fa-solid fa-comment"></i> Comment
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+    </section>
+
+    <!-- Collaboration Section -->
+    <section class="collaborate-section" id="collaborate">
+        <div class="container">
+            <div class="collaborate-content">
+                <div class="collaborate-text">
+                    <h2 class="section-title">Build Together, <span class="gradient-text">Grow Together</span></h2>
+                    <p class="section-description">Connect with like-minded creators, join exciting projects, and bring your ideas to life through collaboration.</p>
+                    
+                    <div class="collaborate-features">
+                        <div class="collab-feature">
+                            <div class="feature-icon gradient-purple">
+                            <i class="fa-solid fa-user-group"></i>
+                        </div>
+
+                            <div class="feature-text">
+                                <h4>Find Teammates</h4>
+                                <p>Connect with developers, designers, and creators who share your passion and skills.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="collab-feature">
+                            <div class="feature-icon gradient-orange">
+                            <i class="fa-solid fa-layer-group"></i>
+                        </div>
+                            <div class="feature-text">
+                                <h4>Join Projects</h4>
+                                <p>Browse open projects looking for contributors and apply to join teams that match your expertise.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="collab-feature">
+                            <div class="feature-icon gradient-blue">
+                            <i class="fa-solid fa-circle-check"></i>
+                        </div>
+                            <div class="feature-text">
+                                <h4>Skill-Based Matching</h4>
+                                <p>Our smart algorithm matches you with projects and people based on your skills and interests.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-primary btn-large">Start Collaborating</button>
+                </div>
+                
+                <div class="collaborate-visual">
+                    <div class="collab-card card-1">
+                        <div class="card-header">
+                            <div class="status-dot active"></div>
+                            <span>Looking for collaborators</span>
+                        </div>
+                        <h4>E-Commerce Dashboard</h4>
+                        <p>Need: Frontend Developer, UI/UX Designer</p>
+                        <div class="mini-tags">
+                            <span>React</span>
+                            <span>TypeScript</span>
+                        </div>
+                    </div>
+                    
+                    <div class="collab-card card-2">
+                        <div class="card-header">
+                            <div class="status-dot active"></div>
+                            <span>3 developers joined</span>
+                        </div>
+                        <h4>AI Study Assistant</h4>
+                        <p>Team of 5 • 2 spots available</p>
+                        <div class="mini-avatars">
+                            <div class="mini-avatar" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">A</div>
+                            <div class="mini-avatar" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">B</div>
+                            <div class="mini-avatar" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">C</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Community Section -->
+    <section class="community-section" id="community">
+        <div class="container">
+            <div class="community-content">
+                <h2 class="section-title">Join Our Growing <span class="gradient-text">Community</span></h2>
+                <p class="section-description" style="text-align: center; margin: 0 auto;">Be part of a vibrant ecosystem of creators, learners, and innovators.</p>                <div class="community-stats-grid">
+                    <div class="community-stat">
+                        <div class="stat-icon">🚀</div>
+                        <div class="stat-big">12,547</div>
+                        <div class="stat-text">Active Projects</div>
+                    </div>
+                    <div class="community-stat">
+                        <div class="stat-icon">👥</div>
+                        <div class="stat-big">8,234</div>
+                        <div class="stat-text">Community Members</div>
+                    </div>
+                    <div class="community-stat">
+                        <div class="stat-icon">🤝</div>
+                        <div class="stat-big">3,156</div>
+                        <div class="stat-text">Successful Collaborations</div>
+                    </div>
+                    <div class="community-stat">
+                        <div class="stat-icon">⭐</div>
+                        <div class="stat-big">25,891</div>
+                        <div class="stat-text">Project Stars</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-bottom">
+                <p>&copy; 2026 CollabSpace. All rights reserved.</p>
+            </div>
+    </footer>
+
+<!-- LOGIN MODAL -->
+<div id="loginModal" class="modal">
+  <div class="modal-content login-modal-content">
+
+    <!-- LEFT PANEL -->
+    <div class="login-left">
+      <div class="login-left-orb-1"></div>
+      <div class="login-left-orb-2"></div>
+
+      <div class="login-left-brand">
+        <div class="login-left-logo">CollabSpace</div>
+        <div class="login-left-tagline">Welcome<br>Back! 👋</div>
+      </div>
+
+      <div class="login-left-features">
+        <div class="login-feat">
+          <span class="login-feat-icon">🔒</span>
+          <span>Your projects are safe with us</span>
+        </div>
+        <div class="login-feat">
+          <span class="login-feat-icon">⚡</span>
+          <span>Pick up right where you left off</span>
+        </div>
+        <div class="login-feat">
+          <span class="login-feat-icon">🌍</span>
+          <span>Your collaborators are waiting</span>
+        </div>
+      </div>
+
+      <div class="login-left-stat">12,500+ projects · 8,200+ creators</div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="login-right">
+      <a href="#" class="close">&times;</a>
+
+      <h2>Login to your account</h2>
+      <p class="subtitle">Don't have one? <a href="#signupModal" style="color:var(--accent);font-weight:600;">Sign up free</a></p>
+
+      <form action="/login" method="POST">
+        <label>Email</label>
+        <input type="email" name="email" placeholder="your@email.com" required>
+
+        <label>Password</label>
+        <input type="password" name="password" placeholder="Your password" required>
+
+        <button type="submit" class="login-btn" style="margin-top:16px;">Login</button>
+      </form>
+    </div>
+
+  </div>
+</div>
+
+ <!-- COMBINED AUTH MODAL -->
+<div id="signupModal" class="modal">
+  <div class="modal-content auth-modal">
+
+    <!-- LEFT PANEL -->
+    <div class="auth-left">
+      <div class="auth-left-orb auth-left-orb-1"></div>
+      <div class="auth-left-orb auth-left-orb-2"></div>
+
+      <div class="auth-brand">
+        <div class="auth-logo">CollabSpace</div>
+        <div class="auth-tagline">Build. Share.<br>Collaborate.</div>
+        <div class="auth-desc">Join thousands of creators showcasing projects and finding collaborators worldwide.</div>
+      </div>
+
+      <div class="auth-features">
+        <div class="auth-feat"><span class="auth-feat-icon">🚀</span><span>Publish projects in minutes</span></div>
+        <div class="auth-feat"><span class="auth-feat-icon">🤝</span><span>Find teammates by skill</span></div>
+        <div class="auth-feat"><span class="auth-feat-icon">⭐</span><span>Get community feedback</span></div>
+      </div>
+
+      <div class="auth-footer-stat">12,500+ projects · 8,200+ creators</div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="auth-right">
+      <a href="#" class="close">&times;</a>
+
+      <!-- SIGNUP FORM -->
+       <div id="signupFormPanel">
+        <h2 style="font-family:'Plus Jakarta Sans',sans-serif; font-size:22px; font-weight:800; color:var(--text-1); margin-bottom:5px;">Create Account</h2>
+        <p style="font-size:13.5px; color:var(--text-2); margin-bottom:1.5rem;">Join our community of creators 🚀</p>
+        <form action="/signup" method="POST">
+          <label>Full Name</label>
+          <input type="text" name="fullname" placeholder="Your Name" required>
+
+          <label>Email</label>
+          <input type="email" name="email" placeholder="your@email.com" required>
+
+          <label>Password</label>
+          <input type="password" name="password" placeholder="Create a strong password" required>
+
+          <label>I am a</label>
+          <div class="role-options">
+            <div class="role-card active" data-role="student">
+              <i class="fa-solid fa-graduation-cap"></i>
+              <span>Student</span>
+            </div>
+            <div class="role-card" data-role="developer">
+              <i class="fa-solid fa-code"></i>
+              <span>Developer</span>
+            </div>
+          </div>
+
+          <div class="terms">
+            <input type="checkbox" required>
+            <span>I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></span>
+          </div>
+
+          <button type="submit" class="create-btn">Create Account</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- UPLOAD PROJECT MODAL -->
+<div id="uploadModal" class="modal">
+  <div class="modal-content upload-modal-content">
+    <a href="#" class="close">&times;</a>
+
+    <div class="upload-modal-header">
+        <div class="upload-icon-wrap">
+        <i class="fa-solid fa-rocket"></i>
+      </div>
+      <h2>Upload Your Project</h2>
+      <p class="subtitle">Share your work with the CollabSpace community</p>
+    </div>
+
+    <form id="uploadForm" action="/upload-project" method="POST" enctype="multipart/form-data">
+
+      <label>Project Name <span class="required">*</span></label>
+      <input type="text" name="title" placeholder="e.g. TaskFlow Pro" required>
+      <label>Category <span class="required">*</span></label>
+      <div class="upload-category-options">
+        <input type="hidden" id="selectedCategory" name="category" value="web">
+                <div class="upload-cat-card" data-cat="web">
+                    <i class="fa-solid fa-globe"></i>
+                    Web Dev
+                </div>
+        <div class="upload-cat-card" data-cat="mobile">
+            <i class="fa-solid fa-mobile-screen"></i>
+            Mobile</div>
+        <div class="upload-cat-card" data-cat="ai">
+            <i class="fa-solid fa-brain"></i>AI / ML</div>
+        <div class="upload-cat-card" data-cat="design">
+            <i class="fa-solid fa-pen-ruler"></i>Design</div>
+      </div>
+      <label>Short Description <span class="required">*</span></label>
+      <textarea class="upload-textarea" name="description" placeholder="Briefly describe..." rows="3" required></textarea>
+      <label>Tech Stack <span class="required">*</span></label>
+<input type="text" name="tech_stack" placeholder="e.g. React, Node.js, MongoDB (comma separated)" required>
+      <label>Project Link <span class="required">*</span></label>
+      <div class="upload-input-icon-wrap">
+        <input type="url" name="github_link" class="upload-input-with-icon" placeholder="https://github.com/yourproject">      </div>
+
+      <label>Live Demo URL</label>
+      <div class="upload-input-icon-wrap">
+        <input type="url" name="demo_link" class="upload-input-with-icon" placeholder="https://yourproject.live">
+      </div>
+
+      <label>Project Thumbnail</label>
+      <div class="upload-dropzone" id="uploadDropzone">
+        <input type="file" id="thumbnailInput" name="thumbnail" accept="image/*" hidden>       
+        
+        <div class="dropzone-inner" id="dropzoneInner">
+            <i class="fa-solid fa-cloud-arrow-up dropzone-icon"></i>
+          <p class="dropzone-text">Drag & drop an image here</p>
+          <p class="dropzone-subtext">or</p>
+          <button type="button" class="dropzone-btn">
+            Browse File
+          </button>
+          <p class="dropzone-hint">PNG, JPG, WEBP up to 5MB</p>
+        </div>
+        <div class="dropzone-preview" id="dropzonePreview" style="display:none;">
+          <img id="previewImg" src="" alt="Preview">
+          <button type="button" class="remove-img-btn" id="removeImgBtn">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+
+      <label>Looking for Collaborators?</label>
+      <div class="collab-toggle-wrap">
+        <label class="collab-toggle">
+          <input type="checkbox" id="collabToggle" name="collab">
+          <span class="collab-slider"></span>
+        </label>
+        <span class="collab-toggle-label" id="collabLabel">No</span>
+      </div>
+
+      <div class="collab-roles-wrap" id="collabRolesWrap" style="display:none;">
+        <label>Roles Needed</label>
+        <input type="text" placeholder="e.g. Frontend Dev, UI Designer">
+      </div>
+
+      <button type="submit" class="upload-submit-btn">
+        <i class="fa-solid fa-paper-plane"></i>
+                Publish Project
+      </button>
+
+      <p class="upload-terms">
+        By uploading, you agree to our <a href="#">Terms of Service</a>
+      </p>
+    </form>
+  </div>
+</div>
+<script>
+// Role card selection
+document.querySelectorAll('.role-card').forEach(card => {
+    card.addEventListener('click', function() {
+        document.querySelectorAll('.role-card').forEach(c => c.classList.remove('active'));
+        this.classList.add('active');
+    });
+});
+
+// Upload category selection
+document.querySelectorAll('.upload-cat-card').forEach(card => {
+    card.addEventListener('click', function() {
+        document.querySelectorAll('.upload-cat-card').forEach(c => c.classList.remove('active'));
+        this.classList.add('active');
+        // Update hidden input so backend receives the selected category
+        document.getElementById('selectedCategory').value = this.dataset.cat;
+    });
+});
+
+// Set first category active by default
+const firstCat = document.querySelector('.upload-cat-card');
+if (firstCat) firstCat.classList.add('active');
+
+document.querySelectorAll('.filter-tab').forEach(tab => {
+    tab.addEventListener('click', function() {
+        document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+        this.classList.add('active');
+
+        const filter = this.dataset.filter;
+        // Filter both real and demo cards
+        document.querySelectorAll('.project-card').forEach(card => {
+            if (filter === 'all' || card.dataset.category === filter) {
+                card.style.display = 'block';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    });
+});
+// Dropzone image preview
+const dropzone    = document.getElementById('uploadDropzone');
+const thumbInput  = document.getElementById('thumbnailInput');
+const preview     = document.getElementById('dropzonePreview');
+const inner       = document.getElementById('dropzoneInner');
+const previewImg  = document.getElementById('previewImg');
+const removeBtn   = document.getElementById('removeImgBtn');
+
+if (dropzone) {
+    dropzone.addEventListener('click', () => thumbInput.click());
+
+    thumbInput.addEventListener('change', function() {
+        if (this.files && this.files[0]) {
+            const reader = new FileReader();
+            reader.onload = e => {
+                previewImg.src = e.target.result;
+                preview.style.display = 'block';
+                inner.style.display   = 'none';
+            };
+            reader.readAsDataURL(this.files[0]);
+        }
+    });
+
+    removeBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        thumbInput.value = '';
+        preview.style.display = 'none';
+        inner.style.display   = 'block';
+    });
+
+    // Drag & drop
+    dropzone.addEventListener('dragover', e => {
+        e.preventDefault();
+        dropzone.style.borderColor = 'var(--border-accent)';
+    });
+    dropzone.addEventListener('dragleave', () => {
+        dropzone.style.borderColor = '';
+    });
+    dropzone.addEventListener('drop', e => {
+        e.preventDefault();
+        dropzone.style.borderColor = '';
+        const file = e.dataTransfer.files[0];
+        if (file) {
+            thumbInput.files = e.dataTransfer.files;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                previewImg.src = ev.target.result;
+                preview.style.display = 'block';
+                inner.style.display   = 'none';
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+}
+
+// Collab toggle label
+const collabToggle = document.getElementById('collabToggle');
+const collabLabel  = document.getElementById('collabLabel');
+const collabRoles  = document.getElementById('collabRolesWrap');
+
+if (collabToggle) {
+    collabToggle.addEventListener('change', function() {
+        collabLabel.textContent        = this.checked ? 'Yes' : 'No';
+        collabRoles.style.display      = this.checked ? 'block' : 'none';
+    });
+}
+
+// If the server rendered an authenticated state, make sure any lingering modal hash is cleared.
+window.addEventListener('load', function() {
+    const isAuthenticated = document.querySelector('.welcome-text') !== null;
+    if (isAuthenticated && window.location.hash) {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+    if (isAuthenticated) {
+        window.scrollTo(0, 0);
+    }
+});
+</script>
+</body>
+</html>

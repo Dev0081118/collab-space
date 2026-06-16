@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ user[1] }} - Profile | CollabSpace</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .profile-hero {
+            background:
+                linear-gradient(135deg, rgba(97, 89, 141, 0.50) 0%, rgba(243, 234, 239, 0.6) 100%),
+                url('https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=1600&q=80') center/cover no-repeat;
+            padding: 70px 0 90px;
+            text-align: center;
+            color: white;
+            position: relative;
+        }
+
+        .profile-hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+
+        .profile-hero-content { position: relative; z-index: 1; }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: rgba(255,255,255,0.75);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 15px;
+            margin-bottom: 28px;
+            transition: color 0.2s;
+        }
+
+        .back-btn:hover { color: white; }
+
+        .profile-avatar {
+            width: 96px;
+            height: 96px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            font-weight: 800;
+            color: white;
+            margin: 0 auto 18px;
+            border: 3px solid rgba(255,255,255,0.4);
+        }
+
+        .profile-name {
+            font-size: 30px;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 6px;
+        }
+
+        .profile-email {
+            font-size: 16px;
+            color: rgba(255,255,255,0.75);
+            margin-bottom: 28px;
+        }
+
+        .profile-stats {
+            display: flex;
+            justify-content: center;
+            gap: 48px;
+        }
+
+        .profile-dashboard {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .dashboard-card {
+            background: linear-gradient(135deg, rgba(26, 86, 219, 0.08), rgba(14, 165, 233, 0.08));
+            border: 1px solid rgba(26, 86, 219, 0.14);
+            border-radius: 18px;
+            padding: 18px;
+            box-shadow: var(--shadow-card);
+        }
+
+        .dashboard-label {
+            color: var(--text-3);
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .dashboard-value {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--text-1);
+        }
+
+        .profile-stat-number {
+            font-size: 28px;
+            font-weight: 800;
+            color: white;
+        }
+
+        .profile-stat-label {
+            font-size: 14px;
+            color: rgba(255,255,255,0.65);
+            margin-top: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .profile-body {
+            max-width: 1280px;
+            margin: -40px auto 60px;
+            padding: 0 2rem;
+        }
+
+        .profile-card {
+            background: var(--bg-700);
+            border-radius: var(--radius-lg);
+            padding: 28px;
+            box-shadow: var(--shadow-card);
+            margin-bottom: 24px;
+            margin-top: 27px;
+            border: 1px solid var(--border);
+        }
+
+        .profile-card h3 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .profile-card h3 i {
+            color: var(--accent);
+            font-size: 16px;
+        }
+
+        .profile-info-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 13px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+
+        .profile-info-row:last-child { border-bottom: none; }
+
+        .profile-info-row i {
+            width: 18px;
+            color: var(--accent);
+            font-size: 14px;
+        }
+
+        .profile-info-label {
+            color: var(--text-3);
+            width: 70px;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .profile-info-value {
+            font-weight: 500;
+            color: var(--text-1);
+            font-size: 15px;
+        }
+
+        .no-projects {
+            text-align: center;
+            padding: 50px;
+            color: var(--text-2);
+        }
+
+        .no-projects i {
+            font-size: 48px;
+            margin-bottom: 16px;
+            color: var(--text-3);
+            display: block;
+        }
+
+        .no-projects h3 {
+            font-size: 20px;
+            color: var(--text-2);
+            margin-bottom: 8px;
+        }
+
+        .no-projects p { font-size: 14px; color: var(--text-3); }
+
+        .request-list {
+            display: grid;
+            gap: 14px;
+        }
+
+        .request-item {
+            background: var(--bg-600);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 18px;
+        }
+
+        .request-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 10px;
+        }
+
+        .request-title {
+            font-weight: 700;
+            color: var(--text-1);
+            margin-bottom: 4px;
+        }
+
+        .request-meta {
+            color: var(--text-3);
+            font-size: 13px;
+        }
+
+        .request-message {
+            color: var(--text-2);
+            font-size: 14px;
+            line-height: 1.6;
+            margin: 10px 0 14px;
+        }
+
+        .request-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .collab-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(56, 189, 248, 0.12);
+            color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+    </style>
+</head>
+<body>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-messages">
+            {% for category, message in messages %}
+            <div class="flash-message {{ category }}">
+                <i class="fa-solid fa-circle-check"></i>
+                <span>{{ message }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="/" class="nav-logo">
+                <span class="logo-text">CollabSpace</span>
+            </a>
+            <div class="nav-actions">
+                <a href="/" class="btn btn-secondary">
+                    <i class="fa-solid fa-house"></i> Home
+                </a>
+                <a href="/logout" class="btn btn-primary">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Profile Hero -->
+    <div class="profile-hero">
+        <div class="profile-hero-content">
+            <a href="/" class="back-btn">
+                <i class="fa-solid fa-arrow-left"></i> Back to Home
+            </a>
+            <div class="profile-avatar">{{ user[1][0].upper() }}</div>
+            <div class="profile-name">{{ user[1] }}</div>
+            <div class="profile-email">{{ user[2] }}</div>
+            <div class="profile-stats">
+                <div class="profile-stat">
+                    <div class="profile-stat-number">{{ projects|length }}</div>
+                    <div class="profile-stat-label">Projects</div>
+                </div>
+                <div class="profile-stat">
+                    <div class="profile-stat-number">
+                        {{ projects|selectattr(9,'equalto',1)|list|length }}
+                    </div>
+                    <div class="profile-stat-label">Open to Collab</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Body -->
+    <div class="profile-body">
+
+        <div class="profile-dashboard">
+            <div class="dashboard-card">
+                <div class="dashboard-label">Total Projects</div>
+                <div class="dashboard-value">{{ total_projects }}</div>
+            </div>
+            <div class="dashboard-card">
+                <div class="dashboard-label">Total Likes</div>
+                <div class="dashboard-value">{{ total_likes }}</div>
+            </div>
+            <div class="dashboard-card">
+                <div class="dashboard-label">Open Collaborations</div>
+                <div class="dashboard-value">{{ collab_projects }}</div>
+            </div>
+        </div>
+
+        <!-- Account Info -->
+        <div class="profile-card">
+            <h3><i class="fa-solid fa-user"></i> Account Info</h3>
+            <div class="profile-info-row">
+                <i class="fa-solid fa-user"></i>
+                <span class="profile-info-label">Name</span>
+                <span class="profile-info-value">{{ user[1] }}</span>
+            </div>
+            <div class="profile-info-row">
+                <i class="fa-solid fa-envelope"></i>
+                <span class="profile-info-label">Email</span>
+                <span class="profile-info-value">{{ user[2] }}</span>
+            </div>
+        </div>
+
+        <!-- Collaboration Requests -->
+        <div class="profile-card">
+            <h3><i class="fa-solid fa-handshake"></i> Collaboration Requests</h3>
+
+            {% if collab_requests %}
+                <div class="request-list">
+                    {% for request in collab_requests %}
+                    <div class="request-item">
+                        <div class="request-top">
+                            <div>
+                                <div class="request-title">{{ request[8] }}</div>
+                                <div class="request-meta">From {{ request[7] }} · {{ request[5] }}</div>
+                            </div>
+                            <span class="tag">{{ request[5] }}</span>
+                        </div>
+
+                        {% if request[4] %}
+                            <div class="request-message">{{ request[4] }}</div>
+                        {% endif %}
+
+                        {% if request[5] == 'Pending' %}
+                            <div class="request-actions">
+                                <form action="/accept-collab-request/{{ request[0] }}" method="POST" style="display:inline;">
+                                    <button type="submit" class="btn btn-sm btn-primary">
+                                        <i class="fa-solid fa-check"></i> Accept
+                                    </button>
+                                </form>
+                                <form action="/reject-collab-request/{{ request[0] }}" method="POST" style="display:inline;">
+                                    <button type="submit" class="btn btn-sm btn-danger">
+                                        <i class="fa-solid fa-xmark"></i> Reject
+                                    </button>
+                                </form>
+                            </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="no-projects">
+                    <i class="fa-solid fa-inbox"></i>
+                    <h3>No collaboration requests yet</h3>
+                    <p>Incoming requests for your open projects will appear here</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- My Projects -->
+        <div class="profile-card">
+            <h3><i class="fa-solid fa-rocket"></i> My Projects ({{ projects|length }})</h3>
+
+            {% if projects %}
+                <div class="projects-grid">
+                    {% for project in projects %}
+                    <div class="project-card" data-category="{{ project[4] }}">
+                        <div class="project-image">
+                            <img src="/static/img/uploads/{{ project[6] }}"
+                                 onerror="this.src='/static/img/project1.jpg'"
+                                 style="width:100%; height:100%; object-fit:cover;">
+                        </div>
+                        <div class="project-content">
+                            {% if project[9] %}
+                            <div class="collab-badge"><i class="fa-solid fa-handshake"></i> Looking for collaborators</div>
+                            {% endif %}
+                            <h3 class="project-title">{{ project[2] }}</h3>
+                            <p class="project-description">{{ project[3] }}</p>
+                            <div class="project-tags">
+                                {% for tech in project[5].split(',') %}
+                                    <span class="tag">{{ tech.strip() }}</span>
+                                {% endfor %}
+                            </div>
+                            <div class="project-footer">
+                                <span class="tag">{{ project[4] }}</span>
+                                <div style="display:flex; gap:8px;">
+                                    <a href="/project/{{ project[0] }}" class="btn btn-sm btn-outline">
+                                        <i class="fa-solid fa-eye"></i> View </a>
+                                        <a href="/edit-project/{{ project[0] }}" class="btn btn-sm btn-primary">
+                                            <i class="fa-solid fa-pen"></i> Edit </a>
+                                            <a href="/delete-project/{{ project[0] }}"
+                                               class="btn btn-sm btn-danger"
+                                               onclick="return confirm('Are you sure you want to delete this project?');">
+                                                <i class="fa-solid fa-trash"></i> Delete
+                                            </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="no-projects">
+                    <i class="fa-solid fa-folder-open"></i>
+                    <h3>No projects yet!</h3>
+                    <p>Go back to homepage and upload your first project</p>
+                    <a href="/" class="btn btn-primary" style="margin-top:20px; display:inline-flex;">
+                        <i class="fa-solid fa-plus"></i> Upload Project
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+
+</body>
+</html>

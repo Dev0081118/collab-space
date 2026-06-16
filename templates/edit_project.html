@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Project | CollabSpace</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .edit-page {
+            min-height: 100vh;
+            background: var(--bg-900);
+        }
+
+        .edit-container {
+            max-width: 660px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .edit-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .edit-header h1 {
+            font-size: 34px;
+            font-weight: 800;
+            background: var(--grad);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        .edit-header p {
+            color: var(--text-2);
+            font-size: 15px;
+        }
+
+        .edit-card {
+            background: var(--bg-700);
+            border-radius: var(--radius-lg);
+            padding: 36px;
+            box-shadow: var(--shadow-card);
+            border: 1px solid var(--border);
+        }
+
+        .edit-card label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            margin-top: 18px;
+            color: var(--text-2);
+            letter-spacing: 0.2px;
+        }
+
+        .edit-card input,
+        .edit-card textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-family: 'Clash Display', sans-serif;
+            background: var(--bg-600);
+            color: var(--text-1);
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .edit-card input::placeholder,
+        .edit-card textarea::placeholder { color: var(--text-3); }
+
+        .edit-card input:focus,
+        .edit-card textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .edit-card textarea { resize: none; height: 110px; }
+
+        .category-options {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        .cat-card {
+            padding: 8px 18px;
+            border-radius: var(--radius-full);
+            border: 1px solid var(--border);
+            background: var(--bg-600);
+            color: var(--text-2);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Clash Display', sans-serif;
+        }
+
+        .cat-card.active,
+        .cat-card:hover {
+            background: var(--grad);
+            color: white;
+            border-color: transparent;
+        }
+
+        .current-image {
+            margin-top: 10px;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+
+        .current-image img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: var(--radius-md);
+        }
+
+        .current-image p {
+            font-size: 12px;
+            color: var(--text-3);
+            margin-top: 8px;
+        }
+
+        .file-input {
+            margin-top: 10px;
+            color: var(--text-2);
+            font-size: 14px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 28px;
+        }
+
+        .save-btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: var(--radius-full);
+            background: var(--grad);
+            color: white;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Clash Display', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .save-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px var(--accent-glow);
+        }
+
+        .cancel-btn {
+            flex: 1;
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-full);
+            background: var(--bg-600);
+            color: var(--text-1);
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-family: 'Clash Display', sans-serif;
+        }
+
+        .cancel-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+    </style>
+</head>
+<body>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-messages">
+            {% for category, message in messages %}
+            <div class="flash-message {{ category }}">
+                <i class="fa-solid fa-circle-check"></i>
+                <span>{{ message }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="/" class="nav-logo">
+                <span class="logo-text">CollabSpace</span>
+            </a>
+            <div class="nav-actions">
+                <a href="/profile" class="btn btn-secondary">
+                    <i class="fa-solid fa-arrow-left"></i> Back to Profile
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="edit-page">
+        <div class="edit-container">
+
+            <div class="edit-header">
+                <h1>✏️ Edit Project</h1>
+                <p>Update your project details below</p>
+            </div>
+
+            <div class="edit-card">
+                <form action="/update-project/{{ project[0] }}" method="POST" enctype="multipart/form-data">
+
+                    <label>Project Name <span style="color:var(--accent-2)">*</span></label>
+                    <input type="text" name="title" value="{{ project[2] }}" required>
+
+                    <label>Category <span style="color:var(--accent-2)">*</span></label>
+                    <div class="category-options">
+                        <input type="hidden" id="editCategory" name="category" value="{{ project[4] }}">
+                        <div class="cat-card {% if project[4] == 'web' %}active{% endif %}" data-cat="web">🌐 Web Dev</div>
+                        <div class="cat-card {% if project[4] == 'mobile' %}active{% endif %}" data-cat="mobile">📱 Mobile</div>
+                        <div class="cat-card {% if project[4] == 'ai' %}active{% endif %}" data-cat="ai">🧠 AI/ML</div>
+                        <div class="cat-card {% if project[4] == 'design' %}active{% endif %}" data-cat="design">🎨 Design</div>
+                    </div>
+
+                    <label>Short Description <span style="color:var(--accent-2)">*</span></label>
+                    <textarea name="description" required>{{ project[3] }}</textarea>
+
+                    <label>Tech Stack <span style="color:var(--accent-2)">*</span></label>
+                    <input type="text" name="tech_stack" value="{{ project[5] }}" required>
+
+                    <label>Project / GitHub Link</label>
+                    <input type="url" name="github_link" value="{{ project[7] or '' }}" placeholder="https://github.com/...">
+
+                    <label>Live Demo URL</label>
+                    <input type="url" name="demo_link" value="{{ project[8] or '' }}" placeholder="https://yourproject.live">
+
+                    <label>Project Thumbnail</label>
+                    <div class="current-image">
+                        <img src="/static/img/uploads/{{ project[6] }}"
+                             onerror="this.src='/static/img/project1.jpg'"
+                             id="previewImg">
+                        <p>⬆️ Current image — upload a new one below to replace it</p>
+                    </div>
+                    <input type="file" name="thumbnail" accept="image/*"
+                           class="file-input"
+                           style="margin-top:10px;"
+                           onchange="previewImage(this)">
+
+                    <div class="btn-group">
+                        <a href="/profile" class="cancel-btn">
+                            <i class="fa-solid fa-xmark"></i> Cancel
+                        </a>
+                        <button type="submit" class="save-btn">
+                            <i class="fa-solid fa-floppy-disk"></i> Save Changes
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+<script>
+      // Category selection
+        document.querySelectorAll('.cat-card').forEach(card => {
+            card.addEventListener('click', function() {
+                document.querySelectorAll('.cat-card').forEach(c => c.classList.remove('active'));
+                this.classList.add('active');
+                document.getElementById('editCategory').value = this.dataset.cat;
+            });
+        });
+
+        // Preview new image
+        function previewImage(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    document.getElementById('previewImg').src = e.target.result;
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+</script>
+
+</body>
+</html>
